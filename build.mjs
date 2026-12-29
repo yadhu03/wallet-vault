@@ -9,3 +9,4 @@ const html=fs.readFileSync('index.html','utf8').replace('/*SYNC*/',()=>fs.readFi
 new Function(html.split('<script>')[1].split('</script>')[0])
 fs.writeFileSync('dist/index.html',html)
 for(const file of ['helmet-matte-black.webp','icon.png','touch.png','app.webmanifest'])fs.copyFileSync(file,'dist/'+file)
+fs.cpSync('bikes','dist/bikes',{recursive:true})

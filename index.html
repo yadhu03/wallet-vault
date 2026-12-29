@@ -39,6 +39,26 @@
 @keyframes finish-confetti{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}10%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin))}}
 @media(max-width:420px){.milestone-stage{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:10px 8px}.milestone-stage .stage-icon{width:36px;height:36px}.stage-copy b{font-size:13px}.stage-amount b{font-size:13px}.milestone-rail{gap:5px}.milestone-node{padding:8px 2px}}
 @media(prefers-reduced-motion:reduce){.celebration{display:none}.bar div{animation:none}}
+
+.garage-title{margin:34px 0 16px;flex-wrap:wrap}
+.garage-title h2{font-size:23px;letter-spacing:-.8px}
+.garage-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.bike-art{margin:0;min-width:0}
+.bike-art img{width:100%;object-fit:contain;display:block;height:clamp(154px,23vw,220px);border-radius:12px;background:radial-gradient(ellipse,#422a1c,#101114)}
+.bike-art figcaption{font-size:11px;color:#aaa;margin-top:6px}
+.bike-art a{color:inherit}
+.bike-card .row{flex-wrap:wrap;gap:9px}
+.bike-card h2,.bike-card .figure{overflow-wrap:anywhere;margin:0}
+.bike-card .figure{font-size:22px;font-weight:bold}
+.bike-card .foot button{flex:auto}
+.bike-intro{display:grid;align-items:center;grid-template-columns:1fr 1fr;background:linear-gradient(115deg,#201b19,#17181a)}
+.bike-intro h2{font-size:24px;line-height:1.2}
+.bike-intro .bike-art img{height:190px}
+#bikeEditor [hidden]{display:none}
+#bikeEditor .bike-art img{height:150px}
+#bikeEditor fieldset{border:0;min-width:0;margin:0;padding:0}
+#bikeEditor small{line-height:1.5}
+@media(max-width:560px){.bike-intro{grid-template-columns:1fr}.garage-title h2{font-size:20px}.garage-title button{padding:12px}}
 </style>
 <header><div><div class=brand><div class=logo></div>Wallet Vault</div><nav></nav><button id=sync>Connecting…</button><button class=bell hidden onclick="alerts()" aria-label="Reminders"></button></div></header>
 <main><p style="margin:40px auto">Loading wallet…</p></main><dialog></dialog><div hidden id=toast role=status></div>
@@ -96,7 +116,7 @@ const options=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</opt
 function render(){
 const filters=page===1&&$('#query')?Object.fromEntries(['query','mo','cat','kind'].map(k=>[k,$('#'+k).value])):null;
 $('nav').innerHTML=pages.map((x,i)=>`<button class="${i===page?'active':''}" onclick="go(${i})">${icon(i)}${x}</button>`).join('')
-main.innerHTML='<div class="heading row"><h1>'+pages[page]+'</h1>'+(page===2?'<button class=primary onclick="editGoal()">New goal</button>':'<small class=pair>'+icon(7)+fmt(new Date)+'</small>')+'</div>'+(page===0?dashboard():page===2?'<div class="grid goals-grid">'+db.g.map(g=>goal(g)+(g.id===1?milestoneCard(g):'')).join('')+'</div>':page===1?`<section>${actions()}<input id=query placeholder="Search transactions" aria-label="Search"><div class=two><select id=mo aria-label="Month"><option value="">All months</option>${options([...new Set(db.t.map(t=>t.d.slice(0,7)))].sort().reverse())}</select><select id=cat aria-label="Category"><option value="">All categories</option>${options(cats)}</select></div><select id=kind aria-label="Transaction type"><option value="">All types</option><option value=1>Money In</option><option value=-1>Money Out</option></select><div id=results></div></section>`:`<div class=grid><section><h2>Budget</h2><form class=stack id=budget><label>Monthly allowance (₹)<input required type=number step=.01 min=0 name=a value="${db.allow/100}"></label><button class=primary>Save allowance</button></form><p>Spending allowance equals your monthly allowance minus goal targets. Only withdrawals marked as expenses count toward spending.</p><button onclick="alerts()">Savings reminders</button></section><section><h2>Cloud & backups</h2><p>Signed in as ${esc(account)}. Changes sync across devices. Wait for Synced before closing. Restoring or resetting affects all devices.</p><button onclick="downloadFile(true)">Export transactions CSV</button><button onclick="downloadFile(false)">Back up JSON</button><label>Restore JSON backup<input type=file accept=".json" onchange="restore(this)"></label><button onclick="signOut()">Sign out</button><button class=red onclick="if(confirm('Erase the wallet and reset goals on all synced devices?')){db=fresh();save()}">Reset all data</button></section></div>`)
+main.innerHTML='<div class="heading row"><h1>'+pages[page]+'</h1>'+(page===2?'<button class=primary onclick="editGoal()">New goal</button>':'<small class=pair>'+icon(7)+fmt(new Date)+'</small>')+'</div>'+(page===0?dashboard():page===2?'<div class="grid goals-grid">'+db.g.filter(g=>!g.bike).map(g=>goal(g)+(g.id===1?milestoneCard(g):'')).join('')+'</div>'+garage():page===1?`<section>${actions()}<input id=query placeholder="Search transactions" aria-label="Search"><div class=two><select id=mo aria-label="Month"><option value="">All months</option>${options([...new Set(db.t.map(t=>t.d.slice(0,7)))].sort().reverse())}</select><select id=cat aria-label="Category"><option value="">All categories</option>${options(cats)}</select></div><select id=kind aria-label="Transaction type"><option value="">All types</option><option value=1>Money In</option><option value=-1>Money Out</option></select><div id=results></div></section>`:`<div class=grid><section><h2>Budget</h2><form class=stack id=budget><label>Monthly allowance (₹)<input required type=number step=.01 min=0 name=a value="${db.allow/100}"></label><button class=primary>Save allowance</button></form><p>Spending allowance equals your monthly allowance minus goal targets. Only withdrawals marked as expenses count toward spending.</p><button onclick="alerts()">Savings reminders</button></section><section><h2>Cloud & backups</h2><p>Signed in as ${esc(account)}. Changes sync across devices. Wait for Synced before closing. Restoring or resetting affects all devices.</p><button onclick="downloadFile(true)">Export transactions CSV</button><button onclick="downloadFile(false)">Back up JSON</button><label>Restore JSON backup<input type=file accept=".json" onchange="restore(this)"></label><button onclick="signOut()">Sign out</button><button class=red onclick="if(confirm('Erase the wallet and reset goals on all synced devices?')){db=fresh();save()}">Reset all data</button></section></div>`)
 if(page===1){if(filters)for(const [k,v] of Object.entries(filters))$('#'+k).value=v;let update=()=>$('#results').innerHTML=historyList();main.querySelectorAll('input,select').forEach(el=>el.oninput=update);update()}
 if(page===3)$('#budget').onsubmit=e=>{e.preventDefault();const next={...db,allow:Math.round(e.target.a.value*100)};if(!valid(next))return alert('Enter a valid allowance.');db=next;save();msg('Allowance updated')}
 }
@@ -106,9 +126,17 @@ function valid(b){
 try{
 const ids=new Set(),balances=new Map(),refs=new Set(),int=Number.isSafeInteger,str=x=>typeof x==='string',date=(s,l)=>str(s)&&s.length===l&&Number.isFinite(Date.parse(s))
 if(!b||!int(b.allow)||b.allow<0||!Array.isArray(b.g)||!Array.isArray(b.t)||b.g[0]?.id!==1)return false
-for(let g of b.g){if(!g||!int(g.id)||g.id<=0||balances.has(g.id)||!str(g.name)||!g.name.trim()||!int(g.target)||!int(g.plan)||g.target<=0||g.plan<=0||!date(g.end,10))return false;balances.set(g.id,0)}
+for(let g of b.g){if(!g||!int(g.id)||g.id<=0||balances.has(g.id)||!str(g.name)||!g.name.trim()||!int(g.target)||!int(g.plan)||g.target<=0)return false
+ const bike=g.bike
+ if(bike!==undefined){
+  if(g.id===1||!bike||!['active','future'].includes(bike.state)||![bike.brand,bike.model].every(v=>str(v)&&v.trim()&&v.length<=60)||!str(bike.photo)||bike.photo&&!/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(bike.photo))return false
+ }
+ if(bike?.state==='future'?g.plan!==0||g.end!=='':g.plan<=0||!date(g.end,10))return false
+ balances.set(g.id,0)}
+
 balances.set(0,0)
 for(let t of [...b.t].sort((a,b)=>a.d.localeCompare(b.d))){if(!t||!int(t.id)||t.id<=0||ids.has(t.id)||!int(t.n)||!t.n||!balances.has(t.g)||!date(t.d,16)||!cats.includes(t.c)||![t.desc,t.ref,t.method].every(str)||typeof t.spend!=='boolean'||t.spend&&t.n>0)return false;const ref=t.ref.trim();if(ref&&refs.has(ref))return false;if(ref)refs.add(ref);ids.add(t.id);balances.set(t.g,balances.get(t.g)+t.n);if(!int(balances.get(t.g))||balances.get(t.g)<0)return false}
+if(b.g.some(g=>g.bike?.state==="future"&&balances.get(g.id)!==0))return false
 return int(sum(b.t))&&new TextEncoder().encode(JSON.stringify(b)).length<=900000
 }catch{return false}}
 function commit(t){
@@ -121,12 +149,12 @@ for(let g of db.g){
 db=next;save();msg(notices.join(' · ')||'Wallet updated');if(helmetUnlocked.length)celebrateMilestone()
 }
 const newId=()=>{const rand=crypto.getRandomValues(new Uint32Array(1))[0];return Date.now()*4096+(rand%4096)}
-function entry(sign,id){
-let x=db.t.find(t=>t.id===id)||{n:sign,g:1,d:now(),spend:true},out=x.n<0
+function entry(sign,id,goalId=1){
+let x=db.t.find(t=>t.id===id)||{n:sign,g:goalId,d:now(),spend:true},out=x.n<0
 modal(id?'Edit transaction':out?'Withdraw Money':'Add Money',`
 <label>Amount (₹)<input inputmode="decimal" autofocus name=a type=number min=.01 max=1000000000 step=.01 required placeholder="0.00" value="${id?Math.abs(x.n)/100:''}"></label>
 ${!id&&!out?'<div class="quick"><button type=button onclick="this.form.a.value=500">₹500</button><button type=button onclick="this.form.a.value=1000">₹1,000</button><button type=button onclick="this.form.a.value=3000">₹3,000</button></div>':''}
-<label>Fund<select name=g>${[...db.g,{id:0,name:'Unassigned'}].map(g=>'<option value="'+g.id+'" '+(x.g===g.id?'selected':'')+'>'+esc(g.name)+' · '+money(fund(g.id))+'</option>').join('')}</select></label>
+<label>Fund<select name=g>${[...db.g.filter(g=>g.bike?.state!=='future'||g.id===x.g),{id:0,name:'Unassigned'}].map(g=>'<option value="'+g.id+'" '+(x.g===g.id?'selected':'')+'>'+esc(g.name)+' · '+money(fund(g.id))+'</option>').join('')}</select></label>
 <div id=warning class=note></div><label id=usage>Withdrawal purpose<select name=purpose><option value=1>Expense</option><option value=0 ${!x.spend?'selected':''}>Transfer to bank</option></select></label>
 <details ${id?'open':''}><summary>More details</summary><div class=stack style="padding-top:14px"><label>Type<select name=type><option value=1>Money In</option><option value=-1 ${out?'selected':''}>Money Out</option></select></label>
 ${field('d','Date and time' ,x.d,'datetime-local','required max="'+now()+'"')}<label>Category<select name=c>${options(cats,x.c||(out?'Other':'Allowance'))}</select></label>
@@ -139,11 +167,135 @@ let t={id:id||newId(),d:v.d,n:paise(v.a)*v.type,g:+v.g,c:v.c,desc:v.desc,method:
 commit(id?db.t.map(y=>y.id===id?t:y):[...db.t,t])})
 let f=dlg.querySelector('form');function change(){let neg=f.elements.type.value<0,g=+f.g.value;$('#usage').style.display=neg?'grid':'none';$('#warning').hidden=!neg||!g;$('#warning').textContent='This reduces savings for '+db.g.find(y=>y.id===g)?.name+'.'}
 f.addEventListener('invalid',()=>f.querySelector('details').open=true,true);f.onchange=change;change();if(id)$('#del').onclick=()=>{if(confirm('Delete this transaction?'))commit(db.t.filter(y=>y.id!==id))}}
+const models=[{"brand": "BMW", "model": "G 310 R", "file": "bikes/BMW_G_310_R.webp", "author": "Cjp24", "source": "BMW_G_310_R_-_Akrapovi%C4%8D.jpg", "license": "by-sa/4.0"},
+{"brand": "Ducati", "model": "Panigale V4", "file": "bikes/Ducati_Panigale_V4.webp", "author": "Matti Blume", "source": "Ducati_Panigale_V4_-_Tuning_World_Bodensee_2018%2C_Friedrichshafen_%28OW1A0484%29.jpg", "license": "by-sa/4.0"},
+{"brand": "Honda", "model": "CB350 (classic)", "file": "bikes/Honda_CB350.webp", "author": "Ken Downie", "source": "Honda_350.jpg", "license": "by/4.0"},
+{"brand": "KTM", "model": "390 Duke", "file": "bikes/KTM_390_Duke.webp", "author": "28pg", "source": "Ktm_duke_390.jpg", "license": "by-sa/4.0"},
+{"brand": "KTM", "model": "RC 390", "file": "bikes/KTM_RC_390.webp", "author": "Andrew Pons", "source": "KTM_RC390_Photo-1449426468159-d96dbf08f19f_2015.jpg", "license": "zero/1.0"},
+{"brand": "Kawasaki", "model": "Ninja 400", "file": "bikes/Kawasaki_Ninja_400.webp", "author": "LNAM Haoi", "source": "HK_SSP_%E9%95%B7%E6%B2%99%E7%81%A3_Cheung_Sha_Wan_%E5%A4%A7%E5%8D%97%E8%A5%BF%E8%A1%97_Tai_Nan_West_Street_motorbike_parking_sidewalk_December_2019_SS2_02.jpg", "license": "by-sa/4.0"},
+{"brand": "Kawasaki", "model": "Ninja ZX-6R", "file": "bikes/Kawasaki_Ninja_ZX-6R.webp", "author": "UKER", "source": "2013_Kawasaki_ZX-6R.jpg", "license": "by-sa/4.0"},
+{"brand": "Kawasaki", "model": "Z900", "file": "bikes/Kawasaki_Z900.webp", "author": "Cjp24", "source": "Kawasaki_Z900%2C_green.jpg", "license": "by-sa/4.0"},
+{"brand": "Royal Enfield", "model": "Interceptor 650", "file": "bikes/Royal_Enfield_Interceptor_650.webp", "author": "AxelKing", "source": "Royal_Enfield_650_02.jpeg", "license": "by-sa/3.0"},
+{"brand": "Suzuki", "model": "GSX-R1000", "file": "bikes/Suzuki_GSX-R1000.webp", "author": "Matti Blume", "source": "Paris_Motor_Show_2018%2C_Paris_%281Y7A1508%29.jpg", "license": "by-sa/4.0"},
+{"brand": "Yamaha", "model": "MT-15", "file": "bikes/Yamaha_MT-15.webp", "author": "Chanokchon", "source": "2018_Yamaha_MT-15.jpg", "license": "by-sa/4.0"},
+{"brand": "Yamaha", "model": "YZF-R15", "file": "bikes/Yamaha_YZF-R15.webp", "author": "Akshayanil919", "source": "Yamaha_R15_V3.0.jpg", "license": "by-sa/4.0"}];
+function bikeArt(b){
+ const m=models.find(x=>x.brand===b.brand&&x.model===b.model)
+ if(!b.photo&&!m)return '<small>Choose a photo for this model.</small>'
+ const credit=b.photo?'':`<figcaption>Photo by <a href="https://commons.wikimedia.org/wiki/File:${m.source}" target="_blank" rel="noopener noreferrer">${m.author}</a> · <a href="https://creativecommons.org/${m.license==='zero/1.0'?'publicdomain':'licenses'}/${m.license}/" target="_blank" rel="noopener noreferrer">${m.license==='zero/1.0'?'CC0':'CC '+m.license.replace('/',' ').toUpperCase()}</a> · resized</figcaption>`
+ return `<figure class="bike-art"><img alt="${esc(b.brand+' '+b.model)}" src="${esc(b.photo||m.file)}">${credit}</figure>`
+}
+function bikeCard(g){
+ const n=fund(g.id),active=g.bike.state==='active',p=n>0&&n*100<g.target?'&lt;1':Math.min(100,Math.floor(100*n/g.target))
+ return `<section class="bike-card">
+ <div class=row><div class=tag>${active?n>=g.target?'Goal achieved':'Active goal':'Future goal'}</div><small>${active?fmt(g.end):'No monthly target'}</small></div>
+ ${bikeArt(g.bike)}
+ <div><h2>${esc(g.name)}</h2>${g.name===g.bike.brand+' '+g.bike.model?'':'<small>'+esc(g.bike.brand+' '+g.bike.model)+'</small>'}</div>
+ ${active?`<div class=figure>${money(n)} <small>/ ${money(g.target)}</small></div>
+ <div class=goal-progress><div class=row><b class=orange>${p}%</b><small>${money(Math.max(0,g.target-n))} remaining</small></div>${bar(n/g.target*100)}<small>${money(g.plan)} / month</small></div>`:`<div class=row><small>Target price</small><b class=figure>${money(g.target)}</b></div>`}
+ <div class="row foot"><button onclick="editBike(${g.id})">Edit bike</button>${active?`<button class=primary onclick="entry(1,null,${g.id})">Add Money</button>`:`<button class=primary onclick="editBike(${g.id},true)">Activate goal</button>`}</div></section>`
+}
+function garage(){
+ const bikes=db.g.filter(g=>g.bike).sort((a,b)=>a.bike.state.localeCompare(b.bike.state))
+ return `<div class="row garage-title"><h2>Dream Garage</h2><button class=primary onclick="editBike()">${icon(5)}Add bike</button></div>
+ ${bikes.length?'<div class="grid garage-grid">'+bikes.map(bikeCard).join('')+'</div>':`<section class=bike-intro><div class=stack><div class=tag>Motorcycle goals</div><h2>What’s your next ride?</h2><p>Save a bike for later or start a separate fund. Your helmet stays first.</p></div>${bikeArt(models.find(m=>m.model==='390 Duke'))}</section>`}`
+}
+async function resizeBikePhoto(file){
+ const image=new Image()
+ image.src=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})
+ await image.decode()
+ const canvas=document.createElement('canvas')
+ for(const max of [640,480,320]){
+  const scale=Math.min(1,max/Math.max(image.width,image.height))
+  canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
+  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+  const photo=canvas.toDataURL('image/jpeg',.74)
+  if(photo.length<70000)return photo
+ }
+ throw Error()
+}
+function editBike(id,activate=false){
+ const old=db.g.find(g=>g.id===id),bike=old?.bike||models.find(m=>m.model==='390 Duke')
+ const brands=[...new Set(models.map(m=>m.brand))],other='Other'
+ let photo=bike.photo||'',pending=false
+ modal(activate?'Activate goal':id?'Edit bike':'Add bike',`
+ <div id=bikeEditor class=stack>
+ <div class=two><label>Brand<select name=brand>${options([...brands,other],brands.includes(bike.brand)?bike.brand:other)}</select></label>
+ <label>Model<select name=model></select></label></div>
+ ${field('customBrand','Your brand',bike.brand,'text','required maxlength=60')}
+ ${field('customModel','Your model',bike.model,'text','required maxlength=60')}
+ <div id=bikePreview></div>
+ <label id=uploadLabel><span>Use your own photo</span><input type=file accept="image/*" name=upload></label>
+ <button type=button id=clearPhoto>Remove custom photo</button>
+ ${field('nickname','Goal name (optional)',old?.name||'','text','maxlength=120 placeholder="Bike"')}
+ ${amount('price','Target price (₹)',old?old.target/100:'')}
+ <label>Goal status<select name=state><option value=future>Future goal</option><option value=active>Active goal</option></select></label>
+ <small id=planHint></small>
+ <fieldset class=stack>${amount('monthly','Monthly savings (₹)',old?.plan/100||'')}${field('deadline','Deadline',old?.end||'','date')}</fieldset>
+ <button class=primary type=submit>${activate?'Activate goal':'Save bike'}</button>
+ ${id?'<button type=button id=deleteBike class=red>Delete bike</button>':''}
+ </div>`,v=>{
+  if(pending)return
+  const {brand,model}=selection(),active=v.state==='active'
+  if(!brand||!model)return alert('Enter the brand and model.')
+  if(!photo&&!models.some(m=>m.brand===brand&&m.model===model))return alert('Choose a photo for your custom model.')
+  if(id&&!active&&fund(id))return alert('Move the savings out of this fund first.')
+  if(id&&!equal(old,db.g.find(g=>g.id===id)))return alert('This goal changed. Close and reopen the editor.')
+  const g={id:id||newId(),name:v.nickname.trim()||brand+' '+model,target:paise(v.price),plan:active?paise(v.monthly):0,end:active?v.deadline:'',bike:{brand,model,photo,state:v.state}}
+  const next={...db,g:id?db.g.map(x=>x.id===id?g:x):[...db.g,g]}
+  if(!valid(next))return alert('Check the bike details and available backup space. Try a smaller photo.')
+  db=next;save();msg(active?'Active bike goal saved':'Saved for later')
+ })
+ const f=dlg.querySelector('form'),el=f.elements,box=f.querySelector('fieldset'),preview=$('#bikePreview'),submit=f.querySelector('[type=submit]')
+ const selection=()=>({brand:el.brand.value===other?el.customBrand.value.trim():el.brand.value,model:el.model.value===other?el.customModel.value.trim():el.model.value})
+ function show(){
+  for(const [input,visible] of [[el.customBrand,el.brand.value===other],[el.customModel,el.model.value===other]]){
+   input.disabled=input.parentElement.hidden=!visible
+  }
+  preview.innerHTML=bikeArt({...selection(),photo})
+  $('#clearPhoto').hidden=!photo
+  $('#uploadLabel span').textContent=el.model.value===other?'Bike photo':'Use your own photo (optional)'
+  el.nickname.placeholder=Object.values(selection()).join(' ').trim()||'Bike'
+ }
+ function list(selected){
+  const names=models.filter(m=>m.brand===el.brand.value).map(m=>m.model)
+  el.model.innerHTML=options([...names,other],selected&&!names.includes(selected)?other:selected)
+  show()
+ }
+ function reset(){
+  photo='';el.upload.value='';el.customBrand.value='';el.customModel.value=''
+  if(el.nickname.value===bike.brand+' '+bike.model)el.nickname.value=''
+ }
+ el.brand.onchange=()=>{reset();list()}
+ el.model.onchange=()=>{reset();show()}
+ el.customBrand.oninput=el.customModel.oninput=show
+ $('#clearPhoto').onclick=()=>{photo='';el.upload.value='';show()}
+ el.upload.onchange=async()=>{
+  const file=el.upload.files[0];if(!file)return
+  pending=submit.disabled=el.brand.disabled=el.model.disabled=el.upload.disabled=true
+  try{const result=await resizeBikePhoto(file);if(f.isConnected){photo=result;show()}}
+  catch{el.upload.value='';alert('Could not open this photo. Try a JPEG or PNG.')}
+  finally{pending=submit.disabled=el.brand.disabled=el.model.disabled=el.upload.disabled=false}
+ }
+ list(bike.model)
+ el.state.value=activate?'active':bike.state||'future'
+ el.state.options[0].disabled=!!id&&fund(id)>0
+ el.state.onchange=()=>{
+  box.disabled=box.hidden=el.state.value==='future'
+  $('#planHint').textContent=box.hidden?'No budget commitment or reminders until you activate this bike.':'Monthly savings count toward your budget. Deposits go into a separate fund.'+(el.state.options[0].disabled?' Empty the fund before switching to Future.':'')
+  submit.textContent=activate&&!box.hidden?'Activate goal':'Save bike'
+ }
+ el.state.onchange()
+ if(id)$('#deleteBike').onclick=()=>deleteGoal(id)
+ dlg.scrollTop=0
+}
+
 function editGoal(id){
 let x=db.g.find(g=>g.id===id)||{}
 modal(id?'Edit goal':'New goal',field('title','Goal name',x.name)+amount('target','Target (₹)',x.target/100||'')+amount('plan','Monthly target (₹)',x.plan/100||'')+field('end','Deadline',x.end,'date')+'<button class=primary>Save goal</button>'+(id&&id!==1?'<button type=button class=red id=remove>Delete goal</button>':''),v=>{if(!v.title.trim())return;let g={id:id||newId(),name:v.title,target:paise(v.target),plan:paise(v.plan),end:v.end};if(id)Object.assign(x,g);else db.g.push(g);save();if(fund(g.id)>=g.target)msg('Goal achieved!')})
-if(id&&id!==1)$('#remove').onclick=()=>{if(confirm('Delete this goal and move its records to Unassigned?')){db.g=db.g.filter(g=>g.id!==id);db.t.forEach(t=>{if(t.g===id)t.g=0});save()}}}
-function alerts(){modal('Savings reminders',db.g.map(g=>{let m=sum(db.t.filter(t=>t.g===g.id&&t.d.startsWith(month()))),n=fund(g.id);return '<div><b>'+esc(g.name)+'</b><p>'+(n>=g.target?'100% · Goal achieved!':(g.id===1&&month()<months[0]?'January 2027 plan begins soon. Save '+money(g.plan):m>=g.plan?'Monthly target reached!':'Save '+money(Math.min(g.plan-m,g.target-n))+' more this month.'))+'</p></div>'}).join('')+'<p>Reminders appear in this app each month.</p>')}
+if(id&&id!==1)$('#remove').onclick=()=>deleteGoal(id)}
+function deleteGoal(id){if(id===1)return;if(confirm('Delete this goal and move its records to Unassigned?')){db.g=db.g.filter(g=>g.id!==id);db.t.forEach(t=>{if(t.g===id)t.g=0});save()}}
+function alerts(){modal('Savings reminders',db.g.filter(g=>g.bike?.state!=='future').map(g=>{let m=sum(db.t.filter(t=>t.g===g.id&&t.d.startsWith(month()))),n=fund(g.id);return '<div><b>'+esc(g.name)+'</b><p>'+(n>=g.target?'100% · Goal achieved!':(g.id===1&&month()<months[0]?'January 2027 plan begins soon. Save '+money(g.plan):m>=g.plan?'Monthly target reached!':'Save '+money(Math.min(g.plan-m,g.target-n))+' more this month.'))+'</p></div>'}).join('')+'<p>Reminders appear in this app each month.</p>')}
 function downloadFile(csv){let bal=0,rows=[['Date','Type','Amount INR','Balance INR','Fund','Category','Description','Method','Reference','Expense'],...[...db.t].sort((a,b)=>a.d.localeCompare(b.d)).map(t=>[t.d,t.n>0?'Money In':'Money Out',Math.abs(t.n)/100,(bal+=t.n)/100,db.g.find(g=>g.id===t.g)?.name||'Unassigned',t.c,t.desc,t.method,t.ref,t.spend])]
 let text=csv?'\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/^([=+@\-\t\r])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'):JSON.stringify(db),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:csv?'text/csv':'application/json'}));a.download='WalletVault-'+now().slice(0,10)+(csv?'.csv':'.json');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 async function restore(el){try{let b=JSON.parse(await el.files[0].text());if(!valid(b))throw Error();if(confirm('Replace records on every synced device with this backup?')){db=b;save();msg('Backup restored')}}catch{alert('Invalid Wallet Vault backup. No changes made.')}el.value=''}
@@ -151,3 +303,4 @@ sync()
 function reminder(){try{if(localStorage.getItem(cacheKey+'-month')!==month()&&month()>=months[0]&&month()<=months[2]){alerts();localStorage.setItem(cacheKey+'-month',month())}}catch{}}
 let today=now().slice(0,10);function refreshDay(){if(ready&&!dlg.open&&today!==now().slice(0,10)){today=now().slice(0,10);render();reminder()}}setInterval(refreshDay,60000);window.addEventListener("pageshow",refreshDay);document.addEventListener("visibilitychange",refreshDay)
 </script></html>
+
