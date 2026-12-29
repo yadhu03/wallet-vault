@@ -1,5 +1,10 @@
-.DS_Store
+node_modules/
+dist/
+.env
+.env.*
+.vercel/
+
 *.csv
-*.json
+WalletVault-*.json
 *.bundle
-.env*
+.DS_Store

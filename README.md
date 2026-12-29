@@ -1,17 +1,15 @@
 # Wallet Vault
 
-Mobile-friendly manual wallet tracker with a ₹9,000 KYT TT-Revo goal for January–March 2027. No bank connection or API keys required.
+Personal manual savings tracker. Vercel hosts the static app and Supabase stores a private wallet per authenticated user. No PhonePe or bank credentials are required.
 
-## Run locally
+## Deployment
 
-From this directory run `python3 -m http.server 8080` and open http://localhost:8080 in a browser. No build or dependency installation is required.
+1. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Vercel's production environment. Never use a service-role/secret key.
+2. Apply `db/wallets.sql` once to your Supabase project. It enables RLS and permits users only their own rows. This migration has already been applied to the original Wallet Vault database.
+3. In Supabase Authentication → URL Configuration, set Site URL to the production Vercel address and allow that address as a redirect URL.
+4. Deploy on Vercel. Use the same email and password on every device. Confirm your signup email if required.
+5. From the original Wallet Vault, export Settings → Back up JSON; in the new app, sign in and restore that file once. Verify the balance and wait until Synced. Do not import the same backup a second time unless intentionally replacing the entire wallet.
 
-## Save your history
+For local builds: `npm ci`, set the two environment variables, `npm run build`, serve `dist/` with any static HTTP server. The CSP in vercel.json is restricted to the original project's Supabase URL; update it if using a different project.
 
-Transactions live in browser local storage. Before changing devices, browsers or website addresses, choose Settings → Back up JSON. Open the new copy and restore the backup in Settings. Restore replaces the records there. Keep backups private and out of Git.
-
-## GitHub
-
-If you downloaded the ZIP, extract it and open the folder in a terminal. Run `git clone wallet-vault.bundle source` to recover the repository with its first commit. From inside source, remove the local bundle remote with `git remote remove origin`. With GitHub CLI installed and signed in, run `gh repo create wallet-vault --private --source=. --remote=origin --push`.
-
-The hosted Wallet Vault and this standalone source are independent. Pushing to GitHub does not deploy changes to your private site.
+Sync checks every seven seconds while the app is visible and on focus/online. Changes use revision-checked updates and merge independent changes. Conflicts prompt for a choice and allow backup of both versions. Browser caches retain pending changes; export backups regularly. Wallet records are manual, not the actual PhonePe balance.
